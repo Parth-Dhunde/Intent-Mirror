@@ -1,0 +1,51 @@
+IntentMirror - Manual Local Start and Stop Steps
+===============================================
+
+BEFORE STARTING
+If the app is already running, close it first using the CLOSING STEPS below.
+
+START THE BACKEND
+1. Open PowerShell.
+2. Run:
+
+   cd "C:\Users\Tejas\OneDrive\Desktop\genAI\micro project\backend"
+   python -m uvicorn app.main:app --reload --port 8000
+
+3. Leave this terminal open. The backend runs at http://localhost:8000.
+4. API documentation is at http://localhost:8000/docs.
+
+START THE FRONTEND
+1. Open a second PowerShell terminal.
+2. Run:
+
+   cd "C:\Users\Tejas\OneDrive\Desktop\genAI\micro project\frontend"
+   npm run dev
+
+3. Leave this terminal open.
+
+OPEN THE APP
+Open this link in a browser:
+
+   http://localhost:5173
+
+No API key is needed in the default mock mode.
+
+CLOSING STEPS
+Option A - Close from the terminals:
+1. Go to the frontend terminal and press Ctrl+C.
+2. Confirm shutdown if prompted.
+3. Go to the backend terminal and press Ctrl+C.
+4. Close both terminals.
+
+Option B - Stop both servers with one command:
+1. Open PowerShell.
+2. Run:
+
+   Get-NetTCPConnection -State Listen -LocalPort 8000,5173 | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
+
+3. Confirm that no output appears when you run:
+
+   Get-NetTCPConnection -State Listen -LocalPort 8000,5173 -ErrorAction SilentlyContinue
+
+TROUBLESHOOTING
+If a port is already in use, run the Option B stop command, then start the backend and frontend again.

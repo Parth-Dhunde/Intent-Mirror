@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="780" viewBox="0 0 900 780" role="img" aria-label="IntentMirror processing pipeline">
+  <rect width="900" height="780" fill="#fffdf9"/>
+  <text x="40" y="42" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="600" fill="#17151d">Figure 4.2  Processing pipeline</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="8" refY="6" orient="auto">
+      <path d="M0 0 L12 6 L0 12 Z" fill="#68626f"/>
+    </marker>
+  </defs>
+
+  <rect x="250" y="70" width="400" height="56" rx="12" fill="#f8f5ee" stroke="#cbc4b8"/>
+  <text x="270" y="104" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#17151d">Message + included context</text>
+
+  <rect x="250" y="158" width="400" height="56" rx="12" fill="#fbe7e4" stroke="#a92018"/>
+  <text x="270" y="186" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#17151d">Deterministic safety gate</text>
+  <text x="270" y="204" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#3b3743">harassment · threat · coercion · manipulation · self-harm</text>
+  <line x1="450" y1="126" x2="450" y2="158" stroke="#68626f" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="680" y="158" width="180" height="56" rx="12" fill="#fbe7e4" stroke="#a92018" stroke-dasharray="5 4"/>
+  <text x="700" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#a92018">Flagged</text>
+  <text x="700" y="200" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#3b3743">policy message; no rewrites</text>
+  <line x1="650" y1="186" x2="680" y2="186" stroke="#a92018" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="250" y="246" width="400" height="56" rx="12" fill="#f8f5ee" stroke="#cbc4b8"/>
+  <text x="270" y="270" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#17151d">Opt-in PII redaction</text>
+  <text x="270" y="288" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#3b3743">email · URL · phone · card · SSN · account · API key</text>
+  <line x1="450" y1="214" x2="450" y2="246" stroke="#68626f" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="250" y="334" width="400" height="56" rx="12" fill="#f8f5ee" stroke="#cbc4b8"/>
+  <text x="270" y="358" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#17151d">Risk triage</text>
+  <text x="270" y="376" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#3b3743">transparent score; low-risk gate with manual override</text>
+  <line x1="450" y1="302" x2="450" y2="334" stroke="#68626f" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="680" y="334" width="180" height="56" rx="12" fill="#e2f4eb" stroke="#166b50" stroke-dasharray="5 4"/>
+  <text x="700" y="358" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#166b50">Low risk</text>
+  <text x="700" y="376" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#3b3743">“looks clear”; no invented ambiguity</text>
+  <line x1="650" y1="362" x2="680" y2="362" stroke="#166b50" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="250" y="422" width="400" height="56" rx="12" fill="#f8f5ee" stroke="#cbc4b8"/>
+  <text x="270" y="446" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#17151d">Ambiguity assessment</text>
+  <text x="270" y="464" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#3b3743">tone · scope · deadline · blame · sarcasm · passive aggression</text>
+  <line x1="450" y1="390" x2="450" y2="422" stroke="#68626f" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="250" y="510" width="400" height="70" rx="12" fill="#ece9ff" stroke="#5446d6"/>
+  <text x="270" y="536" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#17151d">Evidence-backed interpretations (2–5)</text>
+  <text x="270" y="556" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#3b3743">likelihood-ranked readings; every evidence quote validated</text>
+  <text x="270" y="572" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#3b3743">plus intent options, up to two clarifications, context comparison</text>
+  <line x1="450" y1="478" x2="450" y2="510" stroke="#68626f" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="250" y="612" width="400" height="56" rx="12" fill="#fbeed6" stroke="#8a5200"/>
+  <text x="270" y="636" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#17151d">Sender confirms intent (mandatory)</text>
+  <text x="270" y="654" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#3b3743">no rewrite is generated until intent is explicit</text>
+  <line x1="450" y1="580" x2="450" y2="612" stroke="#68626f" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="250" y="700" width="400" height="56" rx="12" fill="#e2f4eb" stroke="#166b50"/>
+  <text x="270" y="724" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#17151d">Rewrite → independent verifier</text>
+  <text x="270" y="742" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#3b3743">direct / warm / formal; retries on failure; flags are shown</text>
+  <line x1="450" y1="668" x2="450" y2="700" stroke="#68626f" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="430" viewBox="0 0 900 430" role="img" aria-label="Rewrite and verification loop">
+  <rect width="900" height="430" fill="#fffdf9"/>
+  <text x="40" y="42" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="600" fill="#17151d">Figure 5.1  Rewrite and verification loop</text>
+
+  <defs>
+    <marker id="arrow2" markerWidth="12" markerHeight="12" refX="8" refY="6" orient="auto">
+      <path d="M0 0 L12 6 L0 12 Z" fill="#68626f"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="12" markerHeight="12" refX="8" refY="6" orient="auto">
+      <path d="M0 0 L12 6 L0 12 Z" fill="#a92018"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="12" markerHeight="12" refX="8" refY="6" orient="auto">
+      <path d="M0 0 L12 6 L0 12 Z" fill="#166b50"/>
+    </marker>
+  </defs>
+
+  <rect x="50" y="90" width="220" height="72" rx="12" fill="#fbeed6" stroke="#8a5200"/>
+  <text x="70" y="120" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#17151d">Confirmed intent</text>
+  <text x="70" y="141" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#3b3743">sender-defined meaning</text>
+
+  <rect x="340" y="90" width="220" height="72" rx="12" fill="#ece9ff" stroke="#5446d6"/>
+  <text x="360" y="120" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#17151d">Rewrite chain</text>
+  <text x="360" y="141" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#3b3743">direct / warm / formal</text>
+
+  <rect x="630" y="90" width="220" height="72" rx="12" fill="#e2f4eb" stroke="#166b50"/>
+  <text x="650" y="120" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#17151d">Independent verifier</text>
+  <text x="650" y="141" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#3b3743">flags, not a summary verdict</text>
+
+  <line x1="270" y1="126" x2="340" y2="126" stroke="#68626f" stroke-width="2" marker-end="url(#arrow2)"/>
+  <line x1="560" y1="126" x2="630" y2="126" stroke="#68626f" stroke-width="2" marker-end="url(#arrow2)"/>
+
+  <rect x="630" y="222" width="220" height="62" rx="12" fill="#fbe7e4" stroke="#a92018" stroke-dasharray="5 4"/>
+  <text x="650" y="249" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#a92018">Failed</text>
+  <text x="650" y="269" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#3b3743">show flags; retry with feedback</text>
+  <line x1="740" y1="162" x2="740" y2="222" stroke="#a92018" stroke-width="2" marker-end="url(#arrowRed)"/>
+
+  <path d="M630 253 L590 253 L590 162" fill="none" stroke="#a92018" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrowRed)"/>
+  <text x="500" y="240" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#a92018">verifier reasons as feedback</text>
+
+  <rect x="630" y="330" width="220" height="62" rx="12" fill="#e2f4eb" stroke="#166b50"/>
+  <text x="650" y="357" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#166b50">Passed</text>
+  <text x="650" y="377" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#3b3743">show verified rewrite and diff</text>
+  <line x1="740" y1="284" x2="740" y2="330" stroke="#166b50" stroke-width="2" marker-end="url(#arrowGreen)"/>
+
+  <rect x="50" y="222" width="480" height="110" rx="12" fill="#f8f5ee" stroke="#cbc4b8"/>
+  <text x="70" y="250" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#17151d">Verification flags</text>
+  <text x="70" y="274" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#3b3743">intent_match · added_claims · added_commitments</text>
+  <text x="70" y="296" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#3b3743">added_emotions · added_requests · tone_drift</text>
+  <text x="70" y="318" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#68626f">passed is computed from these flags, not trusted from a model summary</text>
+</svg>
