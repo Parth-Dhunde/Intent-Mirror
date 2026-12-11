@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { LayoutGroup, MotionConfig, motion } from "motion/react";
 import { api } from "./lib/api";
+import { useTheme } from "./lib/theme";
+import { fadeUp, staggerContainer } from "./lib/motion";
 import type {
   AnalyzeResponse,
   ContextMessage,
@@ -25,7 +28,14 @@ import {
   SafetyPanel,
   StaleBanner,
 } from "./components/States";
-import { MessageSquare, Split, Users, Wand } from "./components/Icons";
+import {
+  MessageSquare,
+  MirrorMark,
+  Split,
+  Users,
+  Wand,
+} from "./components/Icons";
+import { Badge } from "./components/ui";
 
 type TabKey = "interpretations" | "comparison" | "simulator" | "rewrite";
 
@@ -79,6 +89,7 @@ function messageOf(error: unknown): string {
 }
 
 export default function App() {
+  const { theme, toggle: toggleTheme } = useTheme();
   const [draft, setDraft] = useState("");
   const [context, setContext] = useState<ContextMessage[]>([]);
   const [relationship, setRelationship] = useState<RelationshipType>("unknown");
@@ -482,124 +493,190 @@ export default function App() {
           : "";
 
   return (
-    <div className="min-h-screen">
-      <Header provider={provider} online={online} />
+    <MotionConfig reducedMotion="user">
+      <div className="flex min-h-screen flex-col">
+        <Header
+          provider={provider}
+          online={online}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
 
-      <main className="mx-auto w-full max-w-[1500px] px-4 pb-16 sm:px-6 lg:px-8">
-        <section className="flex flex-col gap-5 py-6 sm:py-8 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-3xl">
-            <p className="eyebrow">IntentMirror · Phase 1 workspace</p>
-            <h1 className="mt-2 font-display text-[2.1rem] font-semibold leading-[1.08] tracking-tight text-ink sm:text-[2.75rem]">
-              Say what you mean.{" "}
-              <span className="text-muted">See what it could mean to them.</span>
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-soft sm:text-[15px]">
-              A private space to stress-test a message: plausible readings, honest
-              uncertainty, context effects, and rewrites that keep your confirmed
-              meaning.
-            </p>
-          </div>
-          <div className="hidden shrink-0 flex-wrap justify-end gap-1.5 lg:flex">
-            {["No mind-reading", "Intent-anchored", "Verified rewrites"].map(
-              (label) => (
-                <span
-                  key={label}
-                  className="rounded-full border border-line bg-surface/70 px-3 py-1.5 text-[11px] font-medium text-ink-soft"
-                >
-                  {label}
-                </span>
-              ),
-            )}
-          </div>
-        </section>
-
-        <div className="grid items-start gap-5 lg:grid-cols-[390px_minmax(0,1fr)]">
-          <aside className="space-y-4 lg:sticky lg:top-[5.25rem] lg:max-h-[calc(100vh-6.25rem)] lg:overflow-y-auto lg:pr-1 lg:scrollbar-thin">
-            <ComposerPanel
-              draft={draft}
-              onDraftChange={handleDraftChange}
-              context={context}
-              onContextChange={handleContextChange}
-              relationship={relationship}
-              onRelationshipChange={handleRelationshipChange}
-              onAnalyze={() => void handleAnalyze(false)}
-              onLoadExample={loadExample}
-              onAddContext={handleAddContext}
-              onRemoveContext={handleRemoveContext}
-              onClearContext={handleClearContext}
-              analyzing={analysisLoading}
-              error={analysisError}
-              onDismissError={() => setAnalysisError(null)}
-              isStale={isStale}
-            />
-            <PrivacyCard
-              redactPii={redactPii}
-              onRedactPiiChange={handleRedactChange}
-              piiCount={piiCount}
-              onClear={clearEverything}
-            />
-          </aside>
-
-          <section
-            aria-label="Analysis workspace"
-            className="min-w-0 space-y-4"
-            ref={resultsRef}
+        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-16 sm:px-6 lg:px-8">
+          <motion.section
+            className="flex flex-col gap-5 pb-6 pt-8 sm:pb-8 sm:pt-12 lg:flex-row lg:items-end lg:justify-between"
+            variants={staggerContainer}
+            initial="hidden"
+            animate="show"
           >
-            <p className="sr-only" aria-live="polite">
-              {announcement}
-            </p>
+            <div className="max-w-3xl">
+              <motion.p variants={fadeUp} className="eyebrow">
+                IntentMirror · Phase 1 workspace
+              </motion.p>
+              <motion.h1
+                variants={fadeUp}
+                className="text-balance mt-3 font-display text-[2rem] font-bold leading-[1.1] tracking-tighter text-ink sm:text-[2.6rem]"
+              >
+                Say what you mean.{" "}
+                <span className="text-ink-soft">See what it could mean to them.</span>
+              </motion.h1>
+              <motion.p
+                variants={fadeUp}
+                className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-soft sm:text-[15px]"
+              >
+                A private space to stress-test a message: plausible readings, honest
+                uncertainty, context effects, and rewrites that keep your confirmed
+                meaning.
+              </motion.p>
+            </div>
+            <motion.ul
+              variants={fadeUp}
+              className="hidden shrink-0 flex-wrap justify-end gap-1.5 lg:flex"
+              aria-label="Principles"
+            >
+              {["No mind-reading", "Intent-anchored", "Verified rewrites"].map(
+                (label) => (
+                  <li key={label}>
+                    <Badge tone="neutral" dot>
+                      {label}
+                    </Badge>
+                  </li>
+                ),
+              )}
+            </motion.ul>
+          </motion.section>
 
-            {isStale && analysis ? (
-              <StaleBanner onRerun={() => void handleAnalyze(false)} />
-            ) : null}
-
-            {analysisLoading ? <AnalysisSkeleton /> : null}
-
-            {!analysisLoading && !analysis ? <IdleState onExample={loadExample} /> : null}
-
-            {!analysisLoading && analysis?.safety.flagged ? (
-              <SafetyPanel safety={analysis.safety} />
-            ) : null}
-
-            {!analysisLoading &&
-            analysis &&
-            !analysis.safety.flagged &&
-            analysis.meta.analysis_skipped ? (
-              <LowRiskPanel
-                risk={analysis.risk}
-                onForce={() => void handleAnalyze(true)}
-                loading={analysisLoading}
+          <div className="grid items-start gap-5 lg:grid-cols-[400px_minmax(0,1fr)] xl:gap-6">
+            <motion.aside
+              variants={fadeUp}
+              initial="hidden"
+              animate="show"
+              transition={{ delay: 0.08 }}
+              className="scrollbar-thin space-y-4 lg:sticky lg:top-[5rem] lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:p-1 lg:-m-1"
+            >
+              <ComposerPanel
+                draft={draft}
+                onDraftChange={handleDraftChange}
+                context={context}
+                onContextChange={handleContextChange}
+                relationship={relationship}
+                onRelationshipChange={handleRelationshipChange}
+                onAnalyze={() => void handleAnalyze(false)}
+                onLoadExample={loadExample}
+                onAddContext={handleAddContext}
+                onRemoveContext={handleRemoveContext}
+                onClearContext={handleClearContext}
+                analyzing={analysisLoading}
+                error={analysisError}
+                onDismissError={() => setAnalysisError(null)}
+                isStale={isStale}
               />
-            ) : null}
+              <PrivacyCard
+                redactPii={redactPii}
+                onRedactPiiChange={handleRedactChange}
+                piiCount={piiCount}
+                onClear={clearEverything}
+              />
+            </motion.aside>
 
-            {!analysisLoading && showFullAnalysis && panels ? (
-              <>
-                <RiskCard risk={analysis.risk} />
-                <Tabs
-                  tabs={tabs}
-                  active={activeTab}
-                  onChange={setActiveTab}
-                  panels={panels}
-                  label="Analysis views"
-                />
-              </>
-            ) : null}
-          </section>
-        </div>
-      </main>
+            <section
+              aria-label="Analysis workspace"
+              className="min-w-0 space-y-4 scroll-mt-20"
+              ref={resultsRef}
+            >
+              <p className="sr-only" aria-live="polite">
+                {announcement}
+              </p>
 
-      <footer className="border-t border-line/80 bg-canvas/60">
-        <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-2 px-4 py-6 text-[11px] leading-relaxed text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <p>
-            Interpretations are plausible readings, not facts about people. No
-            accounts, database, or telemetry.
-          </p>
-          <p className="shrink-0">
-            Phase 1 · {provider ? provider.replace(/_/g, " ") : "local demo"} · Your
-            conversation is not saved.
-          </p>
-        </div>
-      </footer>
-    </div>
+              <LayoutGroup>
+                {isStale && analysis ? (
+                  <motion.div layout="position" key="stale">
+                    <StaleBanner onRerun={() => void handleAnalyze(false)} />
+                  </motion.div>
+                ) : null}
+
+                {analysisLoading ? (
+                  <motion.div
+                    key="loading"
+                    layout="position"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <AnalysisSkeleton />
+                  </motion.div>
+                ) : null}
+
+                {!analysisLoading && !analysis ? (
+                  <motion.div
+                    key="idle"
+                    layout="position"
+                    variants={fadeUp}
+                    initial="hidden"
+                    animate="show"
+                    transition={{ delay: 0.12 }}
+                  >
+                    <IdleState onExample={loadExample} />
+                  </motion.div>
+                ) : null}
+
+                {!analysisLoading && analysis?.safety.flagged ? (
+                  <SafetyPanel safety={analysis.safety} />
+                ) : null}
+
+                {!analysisLoading &&
+                analysis &&
+                !analysis.safety.flagged &&
+                analysis.meta.analysis_skipped ? (
+                  <LowRiskPanel
+                    risk={analysis.risk}
+                    onForce={() => void handleAnalyze(true)}
+                    loading={analysisLoading}
+                  />
+                ) : null}
+
+                {!analysisLoading && showFullAnalysis && panels ? (
+                  <motion.div
+                    key={analysis.request_id}
+                    layout="position"
+                    className="space-y-4"
+                    variants={staggerContainer}
+                    initial="hidden"
+                    animate="show"
+                  >
+                    <motion.div variants={fadeUp}>
+                      <RiskCard risk={analysis.risk} />
+                    </motion.div>
+                    <motion.div variants={fadeUp}>
+                      <Tabs
+                        tabs={tabs}
+                        active={activeTab}
+                        onChange={setActiveTab}
+                        panels={panels}
+                        label="Analysis views"
+                      />
+                    </motion.div>
+                  </motion.div>
+                ) : null}
+              </LayoutGroup>
+            </section>
+          </div>
+        </main>
+
+        <footer className="border-t border-line">
+          <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-2 px-4 py-6 text-[11px] leading-relaxed text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+            <p className="flex items-center gap-2">
+              <MirrorMark className="h-4 w-4 shrink-0 text-accent" />
+              Interpretations are plausible readings, not facts about people. No
+              accounts, database, or telemetry.
+            </p>
+            <p className="shrink-0">
+              Phase 1 · {provider ? provider.replace(/_/g, " ") : "local demo"} · Your
+              conversation is not saved.
+            </p>
+          </div>
+        </footer>
+      </div>
+    </MotionConfig>
   );
 }

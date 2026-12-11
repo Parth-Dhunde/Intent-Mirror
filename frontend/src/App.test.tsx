@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
@@ -206,5 +206,38 @@ describe("IntentMirror app", () => {
       personas: ["manager", "peer", "customer"],
       confirmed_intent: null,
     });
+  });
+
+  it("has a theme toggle in the header", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const banner = screen.getByRole("banner");
+    const toggle = within(banner).getByRole("button", {
+      name: /Switch to (dark|light) theme/,
+    });
+    const wasDark = document.documentElement.classList.contains("dark");
+    await user.click(toggle);
+    expect(document.documentElement.classList.contains("dark")).toBe(!wasDark);
+  });
+
+  it("shows the original and the rewrite side by side with a copy action", async () => {
+    const user = await loadExampleAndAnalyze();
+
+    await user.click(screen.getByRole("tab", { name: /Rewrite/ }));
+    await user.click(
+      screen.getByRole("radio", { name: /take responsibility/i }),
+    );
+    await user.click(screen.getByRole("button", { name: /Confirm intent/i }));
+    await screen.findByText("Meaning preservation verified");
+
+    expect(screen.getByRole("region", { name: "Original" })).toBeInTheDocument();
+    const rewrite = screen.getByRole("region", { name: "Rewrite" });
+    await user.click(
+      within(rewrite).getByRole("button", { name: "Copy rewrite" }),
+    );
+    expect(
+      await within(rewrite).findByRole("button", { name: "Copied to clipboard" }),
+    ).toBeInTheDocument();
   });
 });

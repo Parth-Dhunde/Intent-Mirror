@@ -1,52 +1,55 @@
 import type { RiskAssessment } from "../lib/types";
 import { riskMeta } from "../lib/format";
-import { Badge, Card, Disclosure } from "./ui";
+import { AnimatedBar, AnimatedNumber, Badge, Card, Disclosure, IconTile } from "./ui";
 import { Shield } from "./Icons";
+
+const riskTone = {
+  low: "mint",
+  medium: "amber",
+  high: "danger",
+} as const;
 
 export function RiskCard({ risk }: { risk: RiskAssessment }) {
   const meta = riskMeta[risk.level];
+  const tone = riskTone[risk.level];
 
   return (
-    <Card className="panel-pad animate-fade-up">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <Card className="panel-pad">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-start gap-3">
-          <span className="mt-0.5 grid h-9 w-9 place-items-center rounded-xl bg-surface-2 text-ink-soft">
+          <IconTile tone={tone}>
             <Shield className="h-5 w-5" />
-          </span>
+          </IconTile>
           <div>
             <p className="eyebrow">Ambiguity risk</p>
             <div className="mt-1 flex flex-wrap items-center gap-2">
-              <h2 className="font-display text-lg font-semibold tracking-tight text-ink">
+              <h2 className="text-lg font-semibold tracking-tight text-ink">
                 {meta.label}
               </h2>
-              <Badge tone={risk.level === "low" ? "mint" : risk.level === "medium" ? "amber" : "danger"}>
-                {risk.score}/100
+              <Badge tone={tone} dot className="capitalize">
+                {risk.level}
               </Badge>
             </div>
           </div>
         </div>
-        <Disclosure summary="How is this scored?">
-          A transparent heuristic looks for markers like brevity, absolutes,
-          passive voice, hedges, and missing specifics. It is not a judgment about
-          you or the reader.
-        </Disclosure>
+
+        <div className="flex items-baseline gap-1 font-mono text-ink">
+          <AnimatedNumber
+            value={risk.score}
+            className="text-3xl font-semibold tabular-nums tracking-tight"
+          />
+          <span className="text-sm text-muted">/100</span>
+        </div>
       </div>
 
-      <div
-        className="mt-4 h-1.5 overflow-hidden rounded-full bg-surface-2"
-        role="meter"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={risk.score}
+      <AnimatedBar
+        className="mt-4"
+        value={risk.score}
+        barClassName={meta.bar}
         aria-label="Ambiguity risk score"
-      >
-        <div
-          className={`h-full rounded-full ${meta.bar} transition-[width] duration-500`}
-          style={{ width: `${Math.max(4, Math.min(100, risk.score))}%` }}
-        />
-      </div>
+      />
 
-      <p className="mt-3 text-sm leading-relaxed text-ink-soft">{risk.rationale}</p>
+      <p className="mt-4 text-sm leading-relaxed text-ink-soft">{risk.rationale}</p>
 
       {risk.triggers.length ? (
         <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Ambiguity triggers">
@@ -60,6 +63,14 @@ export function RiskCard({ risk }: { risk: RiskAssessment }) {
           ))}
         </ul>
       ) : null}
+
+      <div className="mt-4">
+        <Disclosure summary="How is this scored?">
+          A transparent heuristic looks for markers like brevity, absolutes,
+          passive voice, hedges, and missing specifics. It is not a judgment about
+          you or the reader.
+        </Disclosure>
+      </div>
     </Card>
   );
 }

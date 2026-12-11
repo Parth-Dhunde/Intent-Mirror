@@ -7,8 +7,33 @@
       name="description"
       content="IntentMirror reflects how a message may be read, compares contexts, and rewrites it without changing what you meant."
     />
-    <meta name="theme-color" content="#f4f1ea" />
+    <meta name="theme-color" content="#F7F8FA" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Apply the theme before first paint so there is no flash of the wrong one.
+      (function () {
+        var stored = null;
+        try {
+          stored = localStorage.getItem("intentmirror-theme");
+        } catch (e) {}
+        var dark =
+          stored === "dark" ||
+          (stored !== "light" &&
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
+        var root = document.documentElement;
+        root.classList.toggle("dark", dark);
+        root.style.colorScheme = dark ? "dark" : "light";
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", dark ? "#0E1116" : "#F7F8FA");
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    />
     <title>IntentMirror — See how it lands before you send</title>
   </head>
   <body>

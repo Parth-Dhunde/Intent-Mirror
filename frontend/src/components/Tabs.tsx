@@ -1,5 +1,6 @@
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
+import { motion } from "motion/react";
 import { cx } from "../lib/cx";
 
 export interface TabDefinition<T extends string> {
@@ -24,6 +25,7 @@ export function Tabs<T extends string>({
   label: string;
 }) {
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const indicatorId = useId();
 
   function handleKeyDown(
     event: KeyboardEvent<HTMLButtonElement>,
@@ -47,7 +49,7 @@ export function Tabs<T extends string>({
       <div
         role="tablist"
         aria-label={label}
-        className="scrollbar-thin flex gap-1 overflow-x-auto rounded-xl border border-line bg-surface-2/80 p-1"
+        className="scrollbar-thin flex gap-1 overflow-x-auto rounded-xl border border-line bg-surface-2/70 p-1"
       >
         {tabs.map((tab, index) => {
           const selected = tab.id === active;
@@ -66,30 +68,41 @@ export function Tabs<T extends string>({
               onClick={() => onChange(tab.id)}
               onKeyDown={(event) => handleKeyDown(event, index)}
               className={cx(
-                "inline-flex min-w-fit flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:gap-2 sm:px-3 sm:text-[13px]",
-                selected
-                  ? "bg-surface text-ink shadow-sm"
-                  : "text-muted hover:bg-surface/60 hover:text-ink-soft",
+                "relative inline-flex min-w-fit flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:gap-2 sm:text-[13px]",
+                selected ? "text-ink" : "text-muted hover:text-ink",
               )}
             >
-              <span className={selected ? "text-accent" : "text-muted"}>
+              {selected ? (
+                <motion.span
+                  layoutId={`tab-indicator-${indicatorId}`}
+                  className="absolute inset-0 rounded-lg border border-line bg-surface shadow-card"
+                  transition={{ type: "spring", stiffness: 500, damping: 40 }}
+                  aria-hidden="true"
+                />
+              ) : null}
+              <span
+                className={cx(
+                  "relative transition-colors",
+                  selected ? "text-accent-strong" : "text-muted",
+                )}
+              >
                 {tab.icon}
               </span>
-              <span>{tab.label}</span>
+              <span className="relative">{tab.label}</span>
               {typeof tab.count === "number" && tab.count > 0 ? (
                 <span
                   className={cx(
-                    "rounded-full px-1.5 py-0.5 text-[10px] tabular-nums",
+                    "relative rounded-full px-1.5 py-px font-mono text-[10px] tabular-nums",
                     selected
                       ? "bg-accent-soft text-accent-strong"
-                      : "bg-line/60 text-muted",
+                      : "bg-ink/[0.06] text-muted",
                   )}
                 >
                   {tab.count}
                 </span>
               ) : null}
               {tab.preview ? (
-                <span className="hidden rounded-full border border-line px-1.5 py-0.5 text-[9px] uppercase tracking-[0.08em] text-muted md:inline">
+                <span className="relative hidden rounded-full border border-line-strong px-1.5 py-px text-[9px] uppercase tracking-[0.08em] text-muted md:inline">
                   Preview
                 </span>
               ) : null}
@@ -106,7 +119,7 @@ export function Tabs<T extends string>({
           aria-labelledby={`tab-${tab.id}`}
           hidden={tab.id !== active}
           tabIndex={0}
-          className="mt-4 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+          className="mt-4 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-canvas"
         >
           {panels[tab.id]}
         </div>

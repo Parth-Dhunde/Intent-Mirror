@@ -1,10 +1,12 @@
 import { useState } from "react";
 import type { PersonaId, SimulationResponse } from "../lib/types";
 import { likelihoodMeta, personaOptions } from "../lib/format";
+import { motion } from "motion/react";
 import { Users } from "./Icons";
-import { Badge, Button, Card, Disclosure } from "./ui";
-import { Caveat, SafetyPanel } from "./States";
+import { Badge, Button, Card, Disclosure, IconTile, Skeleton, StepMeter } from "./ui";
+import { Caveat, EmptyState, ErrorNotice, SafetyPanel } from "./States";
 import { cx } from "../lib/cx";
+import { staggerContainer, staggerItem } from "../lib/motion";
 
 const DEFAULT_PERSONAS: PersonaId[] = ["manager", "peer", "customer"];
 
@@ -43,16 +45,16 @@ export function SimulatorPanel({
     <div className="space-y-4">
       <Card className="panel-pad">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-strong">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+            <IconTile>
               <Users className="h-5 w-5" />
-            </span>
+            </IconTile>
             <div>
               <div className="flex items-center gap-2">
                 <p className="eyebrow">Reader simulator</p>
                 <Badge tone="outline">Preview</Badge>
               </div>
-              <h2 className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">
+              <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">
                 How might different readers take it?
               </h2>
               <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
@@ -76,15 +78,15 @@ export function SimulatorPanel({
                 <label
                   key={persona.id}
                   className={cx(
-                    "flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 transition-colors focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-2",
+                    "flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 transition-[border-color,background-color] duration-150 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-surface",
                     checked
-                      ? "border-accent/35 bg-accent-soft/40"
+                      ? "border-accent/50 bg-accent-soft"
                       : "border-line bg-surface-2/40 hover:border-line-strong",
                   )}
                 >
                   <input
                     type="checkbox"
-                    className="mt-0.5 h-4 w-4 rounded border-line-strong accent-accent focus:ring-accent"
+                    className="mt-0.5 h-4 w-4 rounded accent-accent focus:outline-none"
                     checked={checked}
                     onChange={() => togglePersona(persona.id)}
                   />
@@ -102,13 +104,14 @@ export function SimulatorPanel({
           </div>
         </fieldset>
 
-        <div className="mt-4 flex flex-wrap items-center gap-3">
+        <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
           <Button
             variant="primary"
             onClick={() => onSimulate(selected)}
             disabled={selected.length === 0}
             loading={loading}
           >
+            {!loading ? <Users className="h-4 w-4" /> : null}
             {loading
               ? "Simulating…"
               : `Run ${selected.length || ""} simulation${selected.length === 1 ? "" : "s"}`}
@@ -120,17 +123,10 @@ export function SimulatorPanel({
           </span>
         </div>
 
-        {error ? (
-          <p
-            role="alert"
-            className="mt-3 rounded-xl border border-danger/20 bg-danger-soft px-3 py-2 text-xs leading-relaxed text-danger"
-          >
-            {error}
-          </p>
-        ) : null}
+        {error ? <ErrorNotice className="mt-3">{error}</ErrorNotice> : null}
 
         {resultsAreStale ? (
-          <p className="mt-3 rounded-xl border border-amber/20 bg-amber-soft px-3 py-2 text-xs text-amber">
+          <p className="mt-3 rounded-xl border border-amber/30 bg-amber-soft px-3 py-2 text-xs text-amber">
             Reader selection changed. Run again to refresh these results.
           </p>
         ) : null}
@@ -140,10 +136,14 @@ export function SimulatorPanel({
         <div className="grid gap-3 md:grid-cols-2" aria-hidden="true">
           {selected.map((persona) => (
             <Card key={persona} className="panel-pad">
-              <div className="h-4 w-24 animate-pulse rounded-full bg-surface-2" />
-              <div className="mt-4 h-3 w-full animate-pulse rounded-full bg-surface-2" />
-              <div className="mt-2 h-3 w-5/6 animate-pulse rounded-full bg-surface-2" />
-              <div className="mt-2 h-3 w-2/3 animate-pulse rounded-full bg-surface-2" />
+              <div className="flex items-center gap-2">
+                <Skeleton className="h-6 w-6 rounded-md" />
+                <Skeleton className="h-3 w-24" />
+              </div>
+              <Skeleton className="mt-5 h-3 w-full" />
+              <Skeleton className="mt-2 h-3 w-5/6" />
+              <Skeleton className="mt-2 h-3 w-2/3" />
+              <Skeleton className="mt-5 h-12 w-full rounded-xl" />
             </Card>
           ))}
         </div>
@@ -151,49 +151,48 @@ export function SimulatorPanel({
 
       {simulation ? (
         <>
-          <div className="grid gap-3 md:grid-cols-2">
-            {simulation.simulations.map((item) => {
+          <motion.div
+            className="grid gap-3 md:grid-cols-2"
+            variants={staggerContainer}
+            initial="hidden"
+            animate="show"
+          >
+            {simulation.simulations.map((item, index) => {
               const confidence = likelihoodMeta[item.confidence];
               return (
-                <Card
+                <motion.article
                   key={item.persona_id}
-                  className="animate-fade-up overflow-hidden border-dashed"
+                  variants={staggerItem}
+                  className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card"
+                  aria-label={`${item.persona_label} simulation`}
                 >
-                  <div className="flex items-center justify-between gap-3 border-b border-line bg-surface-2/50 px-4 py-2.5">
+                  <div className="flex items-center justify-between gap-3 border-b border-line bg-surface-2/60 px-4 py-2.5">
                     <div className="flex items-center gap-2">
-                      <span className="grid h-6 w-6 place-items-center rounded-md bg-accent-soft text-accent">
+                      <IconTile size="sm">
                         <Users className="h-3.5 w-3.5" />
-                      </span>
-                      <h3 className="text-xs font-semibold text-ink">
+                      </IconTile>
+                      <h3 className="text-sm font-semibold text-ink">
                         {item.persona_label}
                       </h3>
                     </div>
-                    <span className="rounded-full border border-line bg-surface px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.1em] text-muted">
-                      Simulated
-                    </span>
+                    <Badge tone="outline">Simulated</Badge>
                   </div>
 
-                  <div className="space-y-3 p-4">
+                  <div className="space-y-3.5 p-4">
                     <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted">
-                        Likely reading
-                      </p>
+                      <p className="kicker">Likely reading</p>
                       <p className="mt-1 text-sm leading-relaxed text-ink">
                         {item.likely_reading}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted">
-                        Possible emotional effect
-                      </p>
+                      <p className="kicker">Possible emotional effect</p>
                       <p className="mt-1 text-xs leading-relaxed text-ink-soft">
                         {item.emotional_effect}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted">
-                        Evidence
-                      </p>
+                      <p className="kicker">Evidence</p>
                       <ul className="mt-1 space-y-1">
                         {item.evidence.map((quote) => (
                           <li
@@ -205,42 +204,45 @@ export function SimulatorPanel({
                         ))}
                       </ul>
                     </div>
-                    <div className="rounded-xl bg-mint-soft/60 px-3 py-2.5">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-mint">
-                        What could help
-                      </p>
+                    <div className="rounded-xl border border-mint/25 bg-mint-soft px-3 py-2.5">
+                      <p className="kicker text-mint">What could help</p>
                       <p className="mt-1 text-xs leading-relaxed text-ink-soft">
                         {item.what_could_help}
                       </p>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] ${confidence.chip}`}
-                      >
-                        {confidence.label}
-                      </span>
-                      <span className="text-[10px] italic text-muted">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+                      <div className="flex items-center gap-2">
+                        <StepMeter
+                          steps={3}
+                          filled={confidence.rank}
+                          barClassName={confidence.bar}
+                          label={confidence.label}
+                          delay={0.15 + index * 0.05}
+                        />
+                        <span className="text-[11px] font-medium text-ink-soft">
+                          {confidence.label}
+                        </span>
+                      </div>
+                      <span className="text-[11px] italic text-muted">
                         {item.caveat}
                       </span>
                     </div>
                   </div>
-                </Card>
+                </motion.article>
               );
             })}
-          </div>
+          </motion.div>
 
           <Caveat tone="amber">{simulation.meta.simulation_notice}</Caveat>
         </>
       ) : null}
 
       {!simulation && !loading ? (
-        <Card className="panel-pad">
-          <p className="text-sm leading-relaxed text-muted">
-            Pick a few readers and run a simulation. This never claims to know a
-            real person’s reaction — it only surfaces plausible readings worth
-            checking.
-          </p>
-        </Card>
+        <EmptyState
+          icon={<Users className="h-5 w-5" />}
+          title="No simulations yet"
+          body="Pick a few readers and run a simulation. This never claims to know a real person’s reaction — it only surfaces plausible readings worth checking."
+        />
       ) : null}
     </div>
   );

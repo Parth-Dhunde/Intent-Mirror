@@ -27,24 +27,37 @@ export const styleMeta: Record<
 
 export const likelihoodMeta: Record<
   Likelihood,
-  { label: string; dot: string; chip: string; rank: number }
+  {
+    label: string;
+    dot: string;
+    chip: string;
+    bar: string;
+    tone: "accent" | "amber" | "neutral";
+    rank: number;
+  }
 > = {
   high: {
     label: "High likelihood",
     dot: "bg-accent",
     chip: "bg-accent-soft text-accent-strong",
+    bar: "bg-accent",
+    tone: "accent",
     rank: 3,
   },
   medium: {
     label: "Medium likelihood",
     dot: "bg-amber",
     chip: "bg-amber-soft text-amber",
+    bar: "bg-amber",
+    tone: "amber",
     rank: 2,
   },
   low: {
     label: "Low likelihood",
-    dot: "bg-line-strong",
+    dot: "bg-faint",
     chip: "bg-surface-2 text-muted",
+    bar: "bg-faint",
+    tone: "neutral",
     rank: 1,
   },
 };
@@ -72,27 +85,27 @@ export const riskMeta: Record<
 
 export const shiftMeta: Record<
   ShiftType,
-  { label: string; tone: string }
+  { label: string; tone: "amber" | "mint" | "danger" | "neutral" }
 > = {
   more_ambiguous: {
     label: "More ambiguous with context",
-    tone: "bg-amber-soft text-amber",
+    tone: "amber",
   },
   less_ambiguous: {
     label: "Less ambiguous with context",
-    tone: "bg-mint-soft text-mint",
+    tone: "mint",
   },
   meaning_changed: {
     label: "Context changes the meaning",
-    tone: "bg-danger-soft text-danger",
+    tone: "danger",
   },
   no_material_change: {
     label: "No material change",
-    tone: "bg-surface-2 text-muted",
+    tone: "neutral",
   },
   cannot_determine: {
     label: "Cannot determine",
-    tone: "bg-surface-2 text-muted",
+    tone: "neutral",
   },
 };
 

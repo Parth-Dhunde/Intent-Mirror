@@ -1,56 +1,94 @@
+/** Colour tokens resolve to CSS variables defined in src/index.css (light on
+ * :root, dark on .dark). Values are RGB channels so opacity modifiers such as
+ * `bg-accent/20` keep working. */
+const token = (name) => `rgb(var(--c-${name}) / <alpha-value>)`;
+/** Hairline tokens carry their own alpha, multiplied by any opacity modifier. */
+const hairline = (name) =>
+  `rgb(var(--c-${name}) / calc(var(--a-${name}) * <alpha-value>))`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: "class",
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        canvas: "#f4f1ea",
-        surface: "#fffdf9",
-        "surface-2": "#f8f5ee",
-        ink: "#17151d",
-        "ink-soft": "#3b3743",
-        muted: "#68626f",
-        line: "#ded8cd",
-        "line-strong": "#cbc4b8",
-        accent: "#5446d6",
-        "accent-strong": "#3f32b4",
-        "accent-soft": "#ece9ff",
-        mint: "#166b50",
-        "mint-soft": "#e2f4eb",
-        amber: "#8a5200",
-        "amber-soft": "#fbeed6",
-        danger: "#a92018",
-        "danger-soft": "#fbe7e4",
+        canvas: token("canvas"),
+        surface: token("surface"),
+        "surface-2": token("surface-2"),
+        ink: token("ink"),
+        "ink-soft": token("ink-soft"),
+        muted: token("muted"),
+        faint: token("faint"),
+        line: hairline("line"),
+        "line-strong": hairline("line-strong"),
+        accent: token("accent"),
+        "accent-hover": token("accent-hover"),
+        "accent-strong": token("accent-strong"),
+        "accent-soft": token("accent-soft"),
+        "on-accent": token("on-accent"),
+        ring: token("ring"),
+        mint: token("mint"),
+        "mint-soft": token("mint-soft"),
+        amber: token("amber"),
+        "amber-soft": token("amber-soft"),
+        danger: token("danger"),
+        "danger-soft": token("danger-soft"),
       },
       fontFamily: {
         display: [
-          "Iowan Old Style",
-          "Palatino Linotype",
-          "Book Antiqua",
-          "Georgia",
-          "serif",
-        ],
-        sans: [
+          '"Plus Jakarta Sans"',
           "Inter",
           "Segoe UI",
           "system-ui",
-          "-apple-system",
           "sans-serif",
         ],
-        mono: ["Cascadia Code", "Consolas", "ui-monospace", "monospace"],
+        sans: ["Inter", "Segoe UI", "system-ui", "-apple-system", "sans-serif"],
+        mono: [
+          '"JetBrains Mono"',
+          "Cascadia Code",
+          "Consolas",
+          "ui-monospace",
+          "monospace",
+        ],
+      },
+      letterSpacing: {
+        tight: "-0.012em",
+        tighter: "-0.02em",
+      },
+      borderRadius: {
+        sm: "6px",
+        md: "8px",
+        lg: "10px",
+        xl: "12px",
+        "2xl": "16px",
       },
       boxShadow: {
-        card: "0 1px 2px rgba(23, 21, 29, 0.04), 0 18px 44px -30px rgba(23, 21, 29, 0.35)",
-        lift: "0 2px 4px rgba(23, 21, 29, 0.05), 0 24px 56px -32px rgba(23, 21, 29, 0.4)",
+        card: "var(--shadow-card)",
+        lift: "var(--shadow-lift)",
+        pop: "var(--shadow-pop)",
       },
       keyframes: {
         "fade-up": {
           "0%": { opacity: "0", transform: "translateY(6px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
+        "fade-in": {
+          "0%": { opacity: "0" },
+          "100%": { opacity: "1" },
+        },
+        shimmer: {
+          "0%": { transform: "translateX(-100%)" },
+          "100%": { transform: "translateX(100%)" },
+        },
       },
       animation: {
-        "fade-up": "fade-up 240ms ease-out both",
+        "fade-up": "fade-up 260ms cubic-bezier(0.22, 1, 0.36, 1) both",
+        "fade-in": "fade-in 180ms ease-out both",
+        shimmer: "shimmer 1.4s ease-in-out infinite",
+      },
+      transitionTimingFunction: {
+        out: "cubic-bezier(0.22, 1, 0.36, 1)",
       },
     },
   },

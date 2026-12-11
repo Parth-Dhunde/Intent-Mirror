@@ -1,7 +1,9 @@
 import type { ContextMessage, ContextRole, RelationshipType } from "../lib/types";
 import { countWords, relationshipLabels } from "../lib/format";
+import { AnimatePresence, motion } from "motion/react";
 import { AlertTriangle, Close, Plus, Sparkle, Trash } from "./Icons";
-import { Badge, Button, Card, Disclosure } from "./ui";
+import { Badge, Button, Card, Disclosure, Textarea } from "./ui";
+import { ErrorNotice } from "./States";
 import { cx } from "../lib/cx";
 
 const MAX_CONTEXT = 30;
@@ -50,10 +52,10 @@ export function ComposerPanel({
   ).length;
 
   return (
-    <Card className="overflow-hidden">
-      <div className="border-b border-line px-4 py-4">
+    <Card className="overflow-hidden shadow-lift">
+      <div className="border-b border-line px-5 py-4">
         <p className="eyebrow">Compose</p>
-        <h2 className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">
+        <h2 className="mt-1 text-xl font-bold tracking-tight text-ink">
           What are you trying to say?
         </h2>
         <p className="mt-1 text-xs leading-relaxed text-muted">
@@ -62,19 +64,19 @@ export function ComposerPanel({
         </p>
       </div>
 
-      <div className="space-y-4 p-4">
+      <div className="space-y-5 p-5">
         <div>
           <div className="mb-1.5 flex items-end justify-between gap-3">
             <label htmlFor="draft" className="label mb-0">
               Your draft
             </label>
-            <span className="text-[11px] tabular-nums text-muted">
+            <span className="font-mono text-[11px] tabular-nums text-muted">
               {countWords(draft)} words · {draft.length}/5,000
             </span>
           </div>
-          <textarea
+          <Textarea
             id="draft"
-            className="field min-h-[132px]"
+            className="min-h-[148px] text-[15px]"
             value={draft}
             maxLength={5000}
             onChange={(event) => onDraftChange(event.target.value)}
@@ -122,7 +124,7 @@ export function ComposerPanel({
         </div>
 
         <div className="rounded-2xl border border-line bg-surface-2/50">
-          <div className="flex items-center justify-between gap-2 border-b border-line px-3 py-2.5">
+          <div className="flex items-center justify-between gap-2 border-b border-line py-2 pl-3 pr-2">
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-ink">Prior context</span>
               <Badge tone={includedCount ? "accent" : "outline"}>
@@ -136,6 +138,7 @@ export function ComposerPanel({
                   variant="ghost"
                   onClick={onClearContext}
                   aria-label="Remove all context messages"
+                  title="Remove all context messages"
                 >
                   <Trash className="h-3.5 w-3.5" />
                 </Button>
@@ -157,24 +160,31 @@ export function ComposerPanel({
               <button
                 type="button"
                 onClick={onAddContext}
-                className="w-full rounded-xl border border-dashed border-line-strong px-3 py-5 text-center text-xs leading-relaxed text-muted transition-colors hover:border-accent/50 hover:bg-accent-soft/30 hover:text-ink-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="focus-ring group w-full rounded-xl border border-dashed border-line-strong px-3 py-5 text-center text-xs leading-relaxed text-muted transition-colors hover:border-accent/60 hover:bg-accent-soft/40 hover:text-ink-soft"
               >
+                <Plus className="mx-auto mb-1.5 h-4 w-4 text-muted transition-colors group-hover:text-accent-strong" />
                 Add the message before this one.
-                <span className="mt-0.5 block text-[11px] text-muted/80">
+                <span className="mt-0.5 block text-[11px] text-muted">
                   Context often changes the reading.
                 </span>
               </button>
             ) : null}
 
+            <AnimatePresence initial={false}>
             {context.map((message, index) => (
-              <div
+              <motion.div
                 key={message.id}
-                className="rounded-xl border border-line bg-surface p-2.5 shadow-sm"
+                layout="position"
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.97 }}
+                transition={{ duration: 0.18 }}
+                className="rounded-xl border border-line bg-surface p-2.5 shadow-card"
               >
                 <div className="flex items-center gap-1.5">
                   <select
                     aria-label={`Role of context message ${index + 1}`}
-                    className="h-7 min-w-0 flex-1 rounded-md border border-transparent bg-surface-2 px-1.5 text-[11px] font-medium text-ink-soft focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/30"
+                    className="h-7 min-w-0 flex-1 rounded-md border border-transparent bg-surface-2 px-1.5 text-[11px] font-medium text-ink-soft focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/25"
                     value={message.role}
                     onChange={(event) =>
                       onContextChange(message.id, {
@@ -191,7 +201,7 @@ export function ComposerPanel({
                   <label className="flex cursor-pointer items-center gap-1.5 rounded-md px-1 py-1 text-[11px] text-muted hover:text-ink">
                     <input
                       type="checkbox"
-                      className="h-3.5 w-3.5 rounded border-line-strong accent-accent focus:ring-accent"
+                      className="focus-ring h-3.5 w-3.5 rounded accent-accent"
                       checked={message.include}
                       onChange={(event) =>
                         onContextChange(message.id, {
@@ -204,15 +214,16 @@ export function ComposerPanel({
                   <button
                     type="button"
                     onClick={() => onRemoveContext(message.id)}
-                    className="grid h-7 w-7 place-items-center rounded-md text-muted transition-colors hover:bg-danger-soft hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    className="focus-ring grid h-7 w-7 place-items-center rounded-md text-muted transition-colors hover:bg-danger-soft hover:text-danger"
                     aria-label={`Remove context message ${index + 1}`}
                   >
                     <Close className="h-3.5 w-3.5" />
                   </button>
                 </div>
-                <textarea
+                <Textarea
+                  compact
                   aria-label={`Content of context message ${index + 1}`}
-                  className="field field-sm mt-1.5 min-h-[64px] border-transparent bg-transparent px-1.5 shadow-none hover:border-line focus:bg-surface"
+                  className="mt-1.5 min-h-[64px] border-transparent bg-transparent px-1.5 hover:border-line focus:bg-surface"
                   value={message.content}
                   maxLength={5000}
                   placeholder="What was said just before this?"
@@ -220,31 +231,31 @@ export function ComposerPanel({
                     onContextChange(message.id, { content: event.target.value })
                   }
                 />
-              </div>
+              </motion.div>
             ))}
+            </AnimatePresence>
           </div>
         </div>
 
         {error ? (
-          <div
-            role="alert"
-            className="flex items-start gap-2 rounded-xl border border-danger/25 bg-danger-soft px-3 py-2.5 text-xs leading-relaxed text-danger"
+          <ErrorNotice
+            action={
+              <button
+                type="button"
+                onClick={onDismissError}
+                className="focus-ring rounded p-0.5 hover:bg-danger/10"
+                aria-label="Dismiss error"
+              >
+                <Close className="h-3.5 w-3.5" />
+              </button>
+            }
           >
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-            <div className="flex-1">{error}</div>
-            <button
-              type="button"
-              onClick={onDismissError}
-              className="rounded p-0.5 hover:bg-danger/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
-              aria-label="Dismiss error"
-            >
-              <Close className="h-3.5 w-3.5" />
-            </button>
-          </div>
+            {error}
+          </ErrorNotice>
         ) : null}
 
         {isStale ? (
-          <div className="flex items-center gap-2 rounded-xl border border-amber/25 bg-amber-soft px-3 py-2 text-xs text-amber">
+          <div className="flex items-center gap-2 rounded-xl border border-amber/30 bg-amber-soft px-3 py-2 text-xs text-amber">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             Inputs changed since this analysis.
           </div>
@@ -253,10 +264,7 @@ export function ComposerPanel({
         <Button
           variant="primary"
           size="lg"
-          className={cx(
-            "w-full",
-            "bg-gradient-to-br from-ink via-ink to-[#2c2440] hover:from-ink-soft hover:to-[#3a3050]",
-          )}
+          className={cx("w-full", analyzing && "cursor-progress")}
           onClick={onAnalyze}
           loading={analyzing}
           disabled={!draft.trim()}

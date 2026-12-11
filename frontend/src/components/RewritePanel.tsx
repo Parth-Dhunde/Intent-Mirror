@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import type { ReactNode } from "react";
+import { motion } from "motion/react";
 import type {
   AnalyzeResponse,
   DiffToken,
@@ -11,14 +13,24 @@ import { likelihoodMeta, styleMeta } from "../lib/format";
 import { cx } from "../lib/cx";
 import {
   AlertTriangle,
+  ArrowRight,
   Check,
   Refresh,
   Shield,
   Sparkle,
   Wand,
 } from "./Icons";
-import { Badge, Button, Card, CopyButton, Disclosure } from "./ui";
-import { Caveat, SafetyPanel } from "./States";
+import {
+  Badge,
+  Button,
+  Card,
+  CopyButton,
+  Disclosure,
+  IconTile,
+  Skeleton,
+  Textarea,
+} from "./ui";
+import { Caveat, ErrorNotice, SafetyPanel } from "./States";
 
 const styleOrder: RewriteStyle[] = ["direct", "warm", "formal"];
 
@@ -40,13 +52,13 @@ function IntentSelector({
 
   return (
     <Card className="panel-pad">
-      <div className="flex items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-strong">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+        <IconTile>
           <Sparkle className="h-5 w-5" />
-        </span>
+        </IconTile>
         <div>
           <p className="eyebrow">Before rewriting</p>
-          <h2 className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">
+          <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">
             What did you actually mean?
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-muted">
@@ -69,16 +81,16 @@ function IntentSelector({
               <label
                 key={option.id}
                 className={cx(
-                  "flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-2",
+                  "flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-[border-color,background-color] duration-150 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-surface",
                   checked
-                    ? "border-accent/40 bg-accent-soft/50"
+                    ? "border-accent/50 bg-accent-soft"
                     : "border-line bg-surface-2/40 hover:border-line-strong",
                 )}
               >
                 <input
                   type="radio"
                   name="confirmed-intent"
-                  className="mt-0.5 h-4 w-4 border-line-strong text-accent accent-accent focus:ring-accent"
+                  className="mt-0.5 h-4 w-4 accent-accent focus:outline-none"
                   checked={checked}
                   onChange={() => {
                     setSelectedId(option.id);
@@ -105,9 +117,9 @@ function IntentSelector({
         <label htmlFor="custom-intent" className="label">
           Or write it in your own words
         </label>
-        <textarea
+        <Textarea
           id="custom-intent"
-          className="field min-h-[78px]"
+          className="min-h-[84px]"
           value={customIntent}
           maxLength={500}
           onChange={(event) => {
@@ -117,7 +129,7 @@ function IntentSelector({
           placeholder="e.g., I am disappointed about the missed deadline, but I still want to keep working together."
         />
         <p className="mt-1 text-[11px] text-muted">
-          {customIntent.trim().length}/500 characters · this becomes the anchor for
+          <span className="font-mono">{customIntent.trim().length}/500</span> characters · this becomes the anchor for
           verification.
         </p>
       </div>
@@ -166,15 +178,15 @@ function FlagRow({
     <div className="flex items-start gap-2">
       <span
         className={cx(
-          "mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full",
+          "mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full",
           ok ? "bg-mint-soft text-mint" : "bg-danger-soft text-danger",
         )}
       >
-        {ok ? <Check className="h-2.5 w-2.5" /> : <AlertTriangle className="h-2.5 w-2.5" />}
+        {ok ? <Check className="h-3 w-3" /> : <AlertTriangle className="h-3 w-3" />}
       </span>
       <div>
-        <p className="text-[11px] font-semibold text-ink-soft">{label}</p>
-        <p className="text-[10px] leading-relaxed text-muted">{detail}</p>
+        <p className="text-xs font-semibold text-ink">{label}</p>
+        <p className="text-[11px] leading-relaxed text-muted">{detail}</p>
       </div>
     </div>
   );
@@ -191,28 +203,19 @@ function VerificationPanel({ verification }: { verification: Verification }) {
   return (
     <div
       className={cx(
-        "rounded-2xl border p-4",
-        verification.passed
-          ? "border-mint/25 bg-mint-soft/45"
-          : "border-amber/30 bg-amber-soft/50",
+        "rounded-2xl border bg-surface p-4 shadow-card sm:p-5",
+        verification.passed ? "border-mint/30" : "border-amber/35",
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span
-            className={cx(
-              "grid h-7 w-7 place-items-center rounded-lg",
-              verification.passed
-                ? "bg-mint/10 text-mint"
-                : "bg-amber/10 text-amber",
-            )}
-          >
+          <IconTile size="sm" tone={verification.passed ? "mint" : "amber"}>
             {verification.passed ? (
               <Shield className="h-4 w-4" />
             ) : (
               <AlertTriangle className="h-4 w-4" />
             )}
-          </span>
+          </IconTile>
           <div>
             <p className="text-sm font-semibold text-ink">
               {verification.passed
@@ -224,12 +227,12 @@ function VerificationPanel({ verification }: { verification: Verification }) {
             </p>
           </div>
         </div>
-        <Badge tone={verification.passed ? "mint" : "amber"}>
+        <Badge tone={verification.passed ? "mint" : "amber"} dot>
           {verification.passed ? "Passed" : "Review"}
         </Badge>
       </div>
 
-      <div className="mt-3.5 grid gap-2.5 sm:grid-cols-2">
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <FlagRow
           label="Intent match"
           ok={verification.intent_match}
@@ -307,37 +310,55 @@ function DiffColumn({
   title,
   tokens,
   side,
+  action,
 }: {
   title: string;
   tokens: DiffToken[];
   side: "before" | "after";
+  action?: ReactNode;
 }) {
   return (
-    <div
+    <section
+      aria-label={title}
       className={cx(
-        "rounded-2xl border p-4",
+        "flex min-w-0 flex-col rounded-2xl border p-4 sm:p-5",
         side === "before"
           ? "border-line bg-surface-2/50"
-          : "border-mint/25 bg-mint-soft/30",
+          : "border-accent/30 bg-surface shadow-card",
       )}
     >
-      <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted">
-        {title}
-      </p>
-      <p className="mt-2 whitespace-pre-wrap font-display text-[15px] leading-relaxed text-ink">
+      <div className="flex min-h-8 items-center justify-between gap-2">
+        <p
+          className={cx(
+            "kicker flex items-center gap-1.5",
+            side === "after" && "text-accent-strong",
+          )}
+        >
+          <span
+            className={cx(
+              "h-1.5 w-1.5 rounded-full",
+              side === "before" ? "bg-faint" : "bg-accent",
+            )}
+            aria-hidden="true"
+          />
+          {title}
+        </p>
+        {action}
+      </div>
+      <p className="mt-2 whitespace-pre-wrap text-[15px] leading-relaxed text-ink">
         {tokens.map((token, index) =>
           token.changed ? (
             side === "before" ? (
               <del
                 key={index}
-                className="rounded bg-danger-soft/80 px-0.5 text-danger decoration-danger/40"
+                className="rounded bg-danger-soft px-0.5 text-danger decoration-danger/50"
               >
                 {token.text}
               </del>
             ) : (
               <ins
                 key={index}
-                className="rounded bg-mint-soft px-0.5 text-ink no-underline"
+                className="rounded bg-mint-soft px-0.5 text-ink no-underline shadow-[inset_0_-1.5px_0] shadow-mint/50"
               >
                 {token.text}
               </ins>
@@ -347,41 +368,53 @@ function DiffColumn({
           ),
         )}
       </p>
-    </div>
+    </section>
   );
 }
 
 function RewriteResultView({ result }: { result: RewriteResult }) {
   return (
-    <div className="space-y-3">
-      <div className="grid gap-3 md:grid-cols-2">
-        <DiffColumn title="Before" tokens={result.diff.before} side="before" />
-        <DiffColumn title="After" tokens={result.diff.after} side="after" />
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[11px] text-muted">
-          Word-level diff. Highlighted text is not a judgment of quality.
-        </p>
-        <CopyButton
-          text={result.text}
-          id={`rewrite-${result.id}`}
-          label="Copy rewrite"
-          variant="primary"
-          size="md"
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.18 }}
+      className="space-y-3"
+    >
+      <div className="relative grid gap-3 lg:grid-cols-2">
+        <DiffColumn title="Original" tokens={result.diff.before} side="before" />
+        <span
+          className="pointer-events-none absolute left-1/2 top-1/2 z-10 hidden h-7 w-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface text-muted shadow-card lg:grid"
+          aria-hidden="true"
+        >
+          <ArrowRight className="h-3.5 w-3.5" />
+        </span>
+        <DiffColumn
+          title="Rewrite"
+          tokens={result.diff.after}
+          side="after"
+          action={
+            <CopyButton
+              text={result.text}
+              id={`rewrite-${result.id}`}
+              label="Copy rewrite"
+              variant="primary"
+            />
+          }
         />
       </div>
 
+      <p className="text-[11px] text-muted">
+        Word-level diff. Highlighted text is not a judgment of quality.
+      </p>
+
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-2xl border border-line bg-surface-2/50 p-4">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted">
-            What changed
-          </p>
+        <div className="rounded-2xl border border-line bg-surface p-4 shadow-card">
+          <p className="kicker">What changed</p>
           <ul className="mt-2 space-y-1.5">
             {result.what_changed.map((item) => (
               <li
                 key={item}
-                className="flex items-start gap-1.5 text-xs leading-relaxed text-ink-soft"
+                className="flex items-start gap-2 text-xs leading-relaxed text-ink-soft"
               >
                 <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
                 {item}
@@ -389,15 +422,13 @@ function RewriteResultView({ result }: { result: RewriteResult }) {
             ))}
           </ul>
         </div>
-        <div className="rounded-2xl border border-line bg-surface-2/50 p-4">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted">
-            What stayed the same
-          </p>
+        <div className="rounded-2xl border border-line bg-surface p-4 shadow-card">
+          <p className="kicker">What stayed the same</p>
           <ul className="mt-2 space-y-1.5">
             {result.what_stayed_same.map((item) => (
               <li
                 key={item}
-                className="flex items-start gap-1.5 text-xs leading-relaxed text-ink-soft"
+                className="flex items-start gap-2 text-xs leading-relaxed text-ink-soft"
               >
                 <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-mint" />
                 {item}
@@ -411,10 +442,11 @@ function RewriteResultView({ result }: { result: RewriteResult }) {
 
       {result.attempts > 1 ? (
         <p className="text-[11px] text-muted">
-          Verifier accepted this version after {result.attempts} attempts.
+          Verifier accepted this version after{" "}
+          <span className="font-mono">{result.attempts}</span> attempts.
         </p>
       ) : null}
-    </div>
+    </motion.div>
   );
 }
 
@@ -438,6 +470,7 @@ export function RewritePanel({
   onRegenerate: () => void;
 }) {
   const [selectedStyle, setSelectedStyle] = useState<RewriteStyle>("direct");
+  const indicatorId = useId();
 
   useEffect(() => {
     if (rewrites?.rewrites.length) {
@@ -452,15 +485,7 @@ export function RewritePanel({
   if (!confirmedIntent) {
     return (
       <div className="space-y-4">
-        {error ? (
-          <div
-            role="alert"
-            className="flex items-start gap-2 rounded-2xl border border-danger/20 bg-danger-soft px-4 py-3 text-xs leading-relaxed text-danger"
-          >
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{error}</span>
-          </div>
-        ) : null}
+        {error ? <ErrorNotice>{error}</ErrorNotice> : null}
         <IntentSelector analysis={analysis} onConfirm={onConfirmIntent} />
         <Caveat>
           Rewrites are generated only after you confirm your intent. That anchor is
@@ -479,9 +504,9 @@ export function RewritePanel({
     <div className="space-y-4">
       <Card className="panel-pad">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <p className="eyebrow">Confirmed intent</p>
-            <p className="mt-1.5 max-w-2xl font-display text-lg font-medium leading-snug text-ink">
+            <p className="mt-1.5 max-w-2xl font-display text-lg font-semibold leading-snug tracking-tight text-ink">
               “{confirmedIntent}”
             </p>
           </div>
@@ -493,7 +518,7 @@ export function RewritePanel({
         {rewrites && rewrites.rewrites.length ? (
           <div className="mt-4">
             <div
-              className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface-2/70 p-1"
+              className="flex gap-1 rounded-xl border border-line bg-surface-2/70 p-1"
               role="group"
               aria-label="Rewrite style"
             >
@@ -510,13 +535,19 @@ export function RewritePanel({
                     disabled={!available}
                     onClick={() => setSelectedStyle(style)}
                     className={cx(
-                      "flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40",
-                      active
-                        ? "bg-surface text-ink shadow-sm"
-                        : "text-muted hover:text-ink-soft",
+                      "relative flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40",
+                      active ? "text-ink" : "text-muted hover:text-ink",
                     )}
                   >
-                    {styleMeta[style].label}
+                    {active ? (
+                      <motion.span
+                        layoutId={`style-indicator-${indicatorId}`}
+                        className="absolute inset-0 rounded-lg border border-line bg-surface shadow-card"
+                        transition={{ type: "spring", stiffness: 500, damping: 40 }}
+                        aria-hidden="true"
+                      />
+                    ) : null}
+                    <span className="relative">{styleMeta[style].label}</span>
                   </button>
                 );
               })}
@@ -528,25 +559,31 @@ export function RewritePanel({
         ) : null}
 
         {error ? (
-          <div
-            role="alert"
-            className="mt-3 flex items-start gap-2 rounded-xl border border-danger/20 bg-danger-soft px-3 py-2 text-xs leading-relaxed text-danger"
+          <ErrorNotice
+            className="mt-3"
+            action={
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={onRegenerate}
+                className="-my-1"
+              >
+                <Refresh className="h-3.5 w-3.5" />
+                Retry
+              </Button>
+            }
           >
-            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            <span className="flex-1">{error}</span>
-            <Button size="sm" variant="ghost" onClick={onRegenerate}>
-              Retry
-            </Button>
-          </div>
+            {error}
+          </ErrorNotice>
         ) : null}
       </Card>
 
       {loading ? (
-        <Card className="panel-pad">
+        <Card className="panel-pad" role="status" aria-live="polite">
           <div className="flex items-center gap-3">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-accent-soft text-accent">
-              <Wand className="h-4 w-4 animate-pulse" />
-            </span>
+            <IconTile>
+              <Wand className="h-4 w-4 motion-safe:animate-pulse" />
+            </IconTile>
             <div>
               <p className="text-sm font-semibold text-ink">
                 Rewriting and verifying against your intent
@@ -556,16 +593,25 @@ export function RewritePanel({
               </p>
             </div>
           </div>
-          <div className="mt-4 grid gap-3 md:grid-cols-2">
-            <div className="h-28 animate-pulse rounded-2xl bg-surface-2" />
-            <div className="h-28 animate-pulse rounded-2xl bg-surface-2" />
+          <div className="mt-5 grid gap-3 lg:grid-cols-2">
+            {[0, 1].map((column) => (
+              <div
+                key={column}
+                className="space-y-2.5 rounded-2xl border border-line p-4"
+              >
+                <Skeleton className="h-2.5 w-16" />
+                <Skeleton className="h-3 w-full" />
+                <Skeleton className="h-3 w-11/12" />
+                <Skeleton className="h-3 w-3/5" />
+              </div>
+            ))}
           </div>
         </Card>
       ) : null}
 
       {!loading && rewrites && result ? (
         <>
-          <RewriteResultView result={result} />
+          <RewriteResultView key={result.style} result={result} />
           {rewrites.warnings.length ? (
             <Caveat tone="amber">
               <span className="font-semibold">Warnings: </span>
@@ -583,7 +629,7 @@ export function RewritePanel({
       ) : null}
 
       {!loading && !rewrites && !error ? (
-        <Card className="panel-pad">
+        <Card className="panel-pad text-center">
           <p className="text-sm text-muted">
             No rewrites yet for this intent.
           </p>
@@ -595,7 +641,7 @@ export function RewritePanel({
       ) : null}
 
       {!loading && rewrites && !result && !error ? (
-        <Card className="panel-pad">
+        <Card className="panel-pad text-center">
           <p className="text-sm text-muted">
             No rewrites were returned for this intent.
           </p>

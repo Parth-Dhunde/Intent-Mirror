@@ -18,19 +18,56 @@ function base(props: IconProps) {
   };
 }
 
-export function MirrorMark({ className = "h-7 w-7" }: { className?: string }) {
+/**
+ * Logo mark: a solid shape and its fainter reflection facing each other across
+ * a dashed mirror line. Drawn in currentColor (the accent by default).
+ */
+export function MirrorMark({
+  className = "h-7 w-7 text-accent",
+}: {
+  className?: string;
+}) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 40 40"
+      viewBox="0 0 32 32"
       className={className}
       aria-hidden="true"
       focusable="false"
     >
-      <rect width="40" height="40" rx="12" fill="#17151d" />
-      <circle cx="16" cy="20" r="8.2" fill="none" stroke="#b7afff" strokeWidth="1.8" />
-      <circle cx="24" cy="20" r="8.2" fill="none" stroke="#6c5ce7" strokeWidth="1.8" />
-      <path d="M20 12.4v15.2" stroke="#fffdf9" strokeWidth="1.8" strokeLinecap="round" />
+      <path
+        d="M14.25 7H11a5 5 0 0 0-5 5v8a5 5 0 0 0 5 5h3.25z"
+        fill="currentColor"
+      />
+      <path
+        d="M17.75 7H21a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5h-3.25z"
+        fill="currentColor"
+        fillOpacity="0.38"
+      />
+      <path
+        d="M16 4v24"
+        stroke="currentColor"
+        strokeWidth="1.25"
+        strokeLinecap="round"
+        strokeDasharray="1.5 2"
+      />
+    </svg>
+  );
+}
+
+export function Sun(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4" />
+    </svg>
+  );
+}
+
+export function Moon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" />
     </svg>
   );
 }

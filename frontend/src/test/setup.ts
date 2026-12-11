@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { vi } from "vitest";
+import { afterEach, vi } from "vitest";
 
 Object.defineProperty(window, "matchMedia", {
   writable: true,
@@ -23,3 +23,8 @@ if (!navigator.clipboard) {
     configurable: true,
   });
 }
+
+afterEach(() => {
+  window.localStorage.clear();
+  document.documentElement.className = "";
+});

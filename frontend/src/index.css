@@ -2,27 +2,119 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Design tokens. Colours are RGB channels consumed by tailwind.config.js.
+ * Text tokens were contrast-checked against canvas, surface and surface-2 in
+ * both themes (WCAG AA, 4.5:1 for text, 3:1 for focus rings). `faint` is for
+ * decoration only (dots, scrollbars, disabled states), never body text.
+ */
 @layer base {
+  :root {
+    color-scheme: light;
+
+    --c-canvas: 247 248 250; /* #F7F8FA */
+    --c-surface: 255 255 255; /* #FFFFFF */
+    --c-surface-2: 241 243 246; /* #F1F3F6 */
+    --c-ink: 15 23 42; /* #0F172A */
+    --c-ink-soft: 71 85 105; /* #475569 */
+    --c-muted: 91 103 121; /* #5B6779 (AA-safe tertiary text) */
+    --c-faint: 148 163 184; /* #94A3B8 (decoration only) */
+    --c-line: 15 23 42;
+    --a-line: 0.08;
+    --c-line-strong: 15 23 42;
+    --a-line-strong: 0.15;
+
+    --c-accent: 20 184 166; /* #14B8A6 */
+    --c-accent-hover: 45 212 191; /* #2DD4BF */
+    --c-accent-strong: 15 118 110; /* #0F766E, teal text on light */
+    --c-accent-soft: 227 246 243;
+    --c-on-accent: 4 47 43; /* text on teal fills */
+    --c-ring: 15 118 110;
+
+    --c-mint: 22 111 58;
+    --c-mint-soft: 232 246 238;
+    --c-amber: 163 82 8;
+    --c-amber-soft: 253 243 225;
+    --c-danger: 185 28 28;
+    --c-danger-soft: 253 236 236;
+
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04),
+      0 10px 28px -16px rgba(15, 23, 42, 0.14);
+    --shadow-lift: 0 2px 4px rgba(15, 23, 42, 0.05),
+      0 18px 40px -20px rgba(15, 23, 42, 0.22);
+    --shadow-pop: 0 4px 10px rgba(15, 23, 42, 0.08),
+      0 16px 36px -12px rgba(15, 23, 42, 0.2);
+  }
+
+  .dark {
+    color-scheme: dark;
+
+    --c-canvas: 14 17 22; /* #0E1116 */
+    --c-surface: 21 26 33; /* #151A21 */
+    --c-surface-2: 28 34 43; /* #1C222B */
+    --c-ink: 230 234 240; /* #E6EAF0 */
+    --c-ink-soft: 155 165 180; /* #9BA5B4 */
+    --c-muted: 133 144 160; /* #8590A0 (AA-safe tertiary text) */
+    --c-faint: 95 107 122; /* #5F6B7A (decoration only) */
+    --c-line: 255 255 255;
+    --a-line: 0.08;
+    --c-line-strong: 255 255 255;
+    --a-line-strong: 0.14;
+
+    --c-accent: 20 184 166;
+    --c-accent-hover: 45 212 191;
+    --c-accent-strong: 45 212 191;
+    --c-accent-soft: 15 42 42;
+    --c-on-accent: 4 47 43;
+    --c-ring: 45 212 191;
+
+    --c-mint: 74 222 128;
+    --c-mint-soft: 18 38 28;
+    --c-amber: 251 191 36;
+    --c-amber-soft: 42 33 16;
+    --c-danger: 248 113 113;
+    --c-danger-soft: 45 23 25;
+
+    --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.03),
+      0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-lift: inset 0 1px 0 rgba(255, 255, 255, 0.04),
+      0 12px 32px -16px rgba(0, 0, 0, 0.6);
+    --shadow-pop: inset 0 1px 0 rgba(255, 255, 255, 0.05),
+      0 16px 40px -12px rgba(0, 0, 0, 0.7);
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
+    @apply bg-canvas;
   }
 
   body {
     @apply min-h-screen bg-canvas font-sans text-ink antialiased;
-    background-image:
-      radial-gradient(1100px 520px at 8% -12%, rgba(108, 92, 231, 0.13), transparent 62%),
-      radial-gradient(900px 480px at 100% 4%, rgba(196, 144, 74, 0.1), transparent 60%),
-      radial-gradient(800px 500px at 50% 100%, rgba(31, 122, 92, 0.05), transparent 65%);
-    background-attachment: fixed;
+    background-image: radial-gradient(
+      1000px 420px at 50% -220px,
+      rgb(var(--c-accent) / 0.09),
+      transparent 70%
+    );
+    background-repeat: no-repeat;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
   }
 
   ::selection {
-    @apply bg-accent text-white;
+    background: rgb(var(--c-accent) / 0.3);
+    color: rgb(var(--c-ink));
   }
 
   mark {
-    @apply rounded-[3px] bg-accent-soft px-0.5 text-ink;
+    @apply rounded-[4px] px-0.5 text-ink;
+    background: rgb(var(--c-accent) / 0.18);
+    box-shadow: inset 0 -1.5px 0 rgb(var(--c-accent) / 0.55);
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
   }
@@ -31,21 +123,39 @@
     resize: vertical;
   }
 
+  select {
+    color-scheme: inherit;
+  }
+
+  /* Theme switch: colours ease for ~200ms; layout never animates. */
+  .theme-switching *,
+  .theme-switching *::before,
+  .theme-switching *::after {
+    transition-property: color, background-color, border-color, fill, stroke,
+      box-shadow, outline-color !important;
+    transition-duration: 200ms !important;
+    transition-timing-function: ease !important;
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
+    html {
+      scroll-behavior: auto;
+    }
+
+    /* Keep fades, drop movement. */
+    .animate-fade-up {
+      animation-name: fade-in !important;
+    }
+
+    .skeleton::after {
+      animation: none !important;
     }
   }
 }
 
 @layer components {
   .field {
-    @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm leading-relaxed text-ink transition-colors placeholder:text-muted/70 hover:border-line-strong focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20;
+    @apply w-full rounded-xl border border-line-strong bg-surface px-3.5 py-2.5 text-sm leading-relaxed text-ink transition-[border-color,box-shadow] duration-150 placeholder:text-muted hover:border-ink/25 focus:border-ring focus:outline-none focus:ring-[3px] focus:ring-ring/25;
   }
 
   .field-sm {
@@ -53,7 +163,7 @@
   }
 
   .label {
-    @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.09em] text-muted;
+    @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted;
   }
 
   .hairline {
@@ -61,15 +171,50 @@
   }
 
   .eyebrow {
-    @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-strong;
+    @apply text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong;
+  }
+
+  .kicker {
+    @apply text-[10px] font-semibold uppercase tracking-[0.1em] text-muted;
   }
 
   .panel-pad {
     @apply p-5 sm:p-6;
   }
 
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-canvas;
+  }
+
   .quiet-link {
-    @apply rounded font-semibold text-accent-strong underline decoration-accent/30 decoration-1 underline-offset-2 transition-colors hover:text-accent hover:decoration-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2;
+    @apply focus-ring rounded font-semibold text-accent-strong underline decoration-accent/40 decoration-1 underline-offset-2 transition-colors hover:decoration-accent;
+  }
+
+  .skeleton {
+    @apply relative overflow-hidden rounded-full bg-surface-2;
+  }
+
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(var(--c-ink) / 0.06),
+      transparent
+    );
+    animation: im-shimmer 1.4s ease-in-out infinite;
+  }
+
+  details[open] > .disclosure-body {
+    @apply animate-fade-in;
+  }
+
+  /* Tab panels restart this animation each time they are un-hidden. */
+  [role="tabpanel"]:not([hidden]) {
+    @apply animate-fade-in;
   }
 }
 
@@ -80,15 +225,22 @@
 
   .scrollbar-thin {
     scrollbar-width: thin;
-    scrollbar-color: #cbc4b8 transparent;
+    scrollbar-color: rgb(var(--c-faint) / 0.5) transparent;
   }
 
   .scrollbar-thin::-webkit-scrollbar {
     width: 8px;
+    height: 8px;
   }
 
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background-color: #cbc4b8;
+    background-color: rgb(var(--c-faint) / 0.5);
     border-radius: 999px;
+  }
+}
+
+@keyframes im-shimmer {
+  100% {
+    transform: translateX(100%);
   }
 }
